@@ -1,0 +1,3 @@
+# Accepted findings: an `id`, a `statement` with the reason, and an `expired_at` when the
+# acceptance should be looked at again. Scope with `purls` or `paths` where it fits one package.
+vulnerabilities: []
