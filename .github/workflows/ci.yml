@@ -78,3 +78,37 @@ jobs:
 
       - name: Health check — flow imports
         run: docker run --rm --entrypoint python transaction-pipeline:ci-local -c "from transaction_pipeline.flow import import_flow; print(import_flow.name)"
+
+  # A job of its own: read-only token, no secrets, no registry login (sometimeskind/homelab#3153).
+  # Threshold: trivy.yaml. Accepted findings: .trivyignore.yaml.
+  vuln-scan:
+    name: Vulnerability scan
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    env:
+      TRIVY_VERSION: "0.77.0"
+      TRIVY_SHA256: c9504e6ff8184b91e8e7266c84ad8538f76347f1e5488e07cb083855883cd9a6
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install Trivy (pinned release, checked by SHA-256)
+        run: |
+          curl -fsSL --retry 5 --retry-all-errors -o "$RUNNER_TEMP/trivy.tgz" \
+            "https://github.com/aquasecurity/trivy/releases/download/v${TRIVY_VERSION}/trivy_${TRIVY_VERSION}_Linux-64bit.tar.gz"
+          echo "${TRIVY_SHA256}  $RUNNER_TEMP/trivy.tgz" | sha256sum -c -
+          mkdir -p "$RUNNER_TEMP/bin" && tar -xzf "$RUNNER_TEMP/trivy.tgz" -C "$RUNNER_TEMP/bin" trivy
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+
+      - name: Scan dependency files
+        run: trivy fs .
+
+      - name: Build the image for the scan
+        run: docker build --target prod -t vuln-scan:local .
+
+      - name: Scan the image
+        run: trivy image vuln-scan:local
