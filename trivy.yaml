@@ -5,6 +5,8 @@ severity: [HIGH, CRITICAL]
 ignorefile: .trivyignore.yaml
 scan:
   scanners: [vuln]
+  # Also requirements-dev.txt and the like; by default only requirements.txt is read.
+  file-patterns: ["pip:requirements.*\\.txt$"]
   disable-telemetry: true
   skip-version-check: true
 vulnerability:
