@@ -282,9 +282,16 @@ every account means the key is stable between fetches.
 
 ## Development
 
+CI runs the unit tests in the `dev` stage of the Dockerfile, on the Python the image ships:
+
+```
+docker build --target dev -t transaction-pipeline:dev .
+docker run --rm transaction-pipeline:dev
+```
+
+Or on a local Python:
+
 ```
 pip install -r requirements.txt -r requirements-dev.txt -e .
 pytest --import-mode=importlib tests/
 ```
-
-Or build and run the `dev` stage of the Dockerfile.
