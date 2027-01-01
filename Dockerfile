@@ -22,4 +22,4 @@ RUN pip install --no-cache-dir -r /tmp/reqs-dev.txt
 COPY tests/ /app/tests/
 WORKDIR /app
 ENTRYPOINT []
-CMD ["pytest", "tests/"]
+CMD ["pytest", "--import-mode=importlib", "tests/"]
