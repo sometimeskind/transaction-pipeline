@@ -680,8 +680,6 @@ def test_the_flow_logs_info_to_the_prefect_run_log():
 
 def test_the_image_sends_the_flow_logger_to_prefect():
     dockerfile = Path(__file__).parents[1] / "Dockerfile"
-    if not dockerfile.exists():
-        pytest.skip("runs from the repo, not inside the image")
     assert "ENV PREFECT_LOGGING_EXTRA_LOGGERS=transaction_pipeline.flow\n" in dockerfile.read_text()
 
 

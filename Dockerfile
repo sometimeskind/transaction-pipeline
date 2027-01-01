@@ -19,7 +19,9 @@ CMD ["python", "-m", "transaction_pipeline"]
 FROM prod AS dev
 COPY requirements-dev.txt /tmp/reqs-dev.txt
 RUN pip install --no-cache-dir -r /tmp/reqs-dev.txt
+# tests/test_flow.py reads the Dockerfile, one level above tests/.
+COPY Dockerfile /app/
 COPY tests/ /app/tests/
 WORKDIR /app
 ENTRYPOINT []
-CMD ["pytest", "tests/"]
+CMD ["pytest", "--import-mode=importlib", "tests/"]
